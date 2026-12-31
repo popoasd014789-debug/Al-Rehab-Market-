@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صابر الكبابجي</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    margin: 0;
+    background: #faf6f0;
+    padding-bottom: 100px;
+    color: #333;
+  }
+  header {
+    background: linear-gradient(135deg, #7a1f12, #4d1007);
+    color: #fff;
+    text-align: center;
+    padding: 28px 15px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+  header p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    opacity: 0.9;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    margin: 12px 14px;
+    padding: 12px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .item img {
+    width: 75px;
+    height: 75px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #eee;
+    flex-shrink: 0;
+  }
+  .info {
+    flex: 1;
+  }
+  .info b {
+    display: block;
+    font-size: 17px;
+    margin-bottom: 4px;
+    color: #222;
+  }
+  .info span {
+    color: #7a1f12;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  .qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .qty button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: #7a1f12;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty button:active {
+    transform: scale(0.92);
+  }
+  .qty em {
+    min-width: 24px;
+    text-align: center;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 16px;
+  }
+  .form {
+    background: #fff;
+    margin: 16px 14px;
+    padding: 14px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .form h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #7a1f12;
+  }
+  .form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 6px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fdfdfd;
+  }
+  .form input:focus {
+    outline: none;
+    border-color: #7a1f12;
+  }
+  #send {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #25d366;
+    color: #fff;
+    border: 0;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>صابر الكبابجي</h1>
+  <p>اطلب دلوقتي وهيوصلك سخن لحد باب البيت</p>
+</header>
+
+<div id="menu"></div>
+
+<div class="form">
+  <h3>بيانات التوصيل</h3>
+  <input id="name" placeholder="الاسم">
+  <input id="phone" type="tel" placeholder="رقم الموبايل">
+  <input id="addr" placeholder="العنوان بالتفصيل">
+</div>
+
+<button id="send" onclick="sendOrder()">إرسال الطلب على واتساب</button>
+
+<script>
+const NUMBER = '201127426669';
+
+const items = [
+  { name: 'فراخ', price: 90, img: 'chicken.jpg' },
+  { name: 'وجبة كباب', price: 105, img: 'kebab.jpg' },
+  { name: 'وجبة كفتة', price: 124, img: 'kofta.jpg' },
+  { name: 'ريش', price: 109, img: 'ribs.jpg' },
+  { name: 'ممبار', price: 60, img: 'mombar.jpg' },
+  { name: 'رز بسمتي', price: 35, img: 'rice.jpg' },
+  { name: 'وجبة عائلية كبيرة', price: 450, img: 'family.jpg' }
+];
+
+const q = items.map(() => 0);
+
+function draw() {
+  let total = 0;
+  document.getElementById('menu').innerHTML = items.map((it, i) => {
+    total += q[i] * it.price;
+    return `
+      <div class="item">
+        <img src="${it.img}" alt="${it.name}" onerror="this.style.display='none'">
+        <div class="info">
+          <b>${it.name}</b>
+          <span>${it.price} جنيه</span>
+        </div>
+        <div class="qty">
+          <button onclick="chg(${i}, 1)">+</button>
+          <em>${q[i]}</em>
+          <button onclick="chg(${i}, -1)">-</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  const btn = document.getElementById('send');
+  btn.textContent = total > 0
+    ? `إرسال الطلب على واتساب (${total} جنيه)`
+    : 'إرسال الطلب على واتساب';
+}
+
+function chg(i, d) {
+  q[i] = Math.max(0, q[i] + d);
+  draw();
+}
+
+function sendOrder() {
+  let total = 0, lines = [];
+  items.forEach((it, i) => {
+    if (q[i]) {
+      total += q[i] * it.price;
+      lines.push(`${q[i]} × ${it.name}`);
+    }
+  });
+  if (!lines.length) {
+    alert('اختار صنف الأول');
+    return;
+  }
+  const n = document.getElementById('name').value.trim(),
+        p = document.getElementById('phone').value.trim(),
+        a = document.getElementById('addr').value.trim();
+  if (!n || !p || !a) {
+    alert('اكتب الاسم والموبايل والعنوان');
+    return;
+  }
+  const msg = `طلب جديد من الموقع\n${lines.join('\n')}\nالإجمالي: ${total} جنيه\nالاسم: ${n}\nالموبايل: ${p}\nالعنوان: ${a}`;
+  window.open('https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(msg));
+}
+
+draw();
+</script>
+</body>
+</html>
